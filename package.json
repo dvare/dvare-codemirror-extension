@@ -9,7 +9,8 @@
     "url": "git://github.com/dvare/dvare-codemirror-extension.git"
   },
   "scripts": {
-    "publish": "node ./scripts/git-tag.js"
+    "publish": "node ./scripts/git-tag.js",
+    "test": "node --test"
   },
   "dependencies": {
     "codemirror": "^5.8.0"
@@ -19,4 +20,3 @@
     "Dvare Framework"
   ]
 }
-
