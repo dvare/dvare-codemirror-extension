@@ -3,9 +3,9 @@
 
 (function (mod) {
     if (typeof exports == "object" && typeof module == "object") // CommonJS
-        mod(require("../../lib/codemirror"));
+        mod(require("codemirror"));
     else if (typeof define == "function" && define.amd) // AMD
-        define(["../../lib/codemirror"], mod);
+        define(["codemirror"], mod);
     else // Plain browser env
         mod(CodeMirror);
 })(function (CodeMirror) {
@@ -50,7 +50,7 @@
         }
     }
 
-    CodeMirror.defineMode("clike", function (config, parserConfig) {
+    CodeMirror.defineMode("dvare", function (config, parserConfig) {
         var indentUnit = config.indentUnit,
             statementIndentUnit = parserConfig.statementIndentUnit || indentUnit,
             dontAlignCalls = parserConfig.dontAlignCalls,
@@ -68,7 +68,7 @@
             isPunctuationChar = parserConfig.isPunctuationChar || /[\[\]{}\(\),;\:\.]/,
             numberStart = parserConfig.numberStart || /[\d\.]/,
             number = parserConfig.number || /^(?:0x[a-f\d]+|0b[01]+|(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(u|ll?|l|f)?/i,
-            isOperatorChar = parserConfig.isOperatorChar || /[+\-*&%=<>!?|\/]/;
+            isOperatorChar = parserConfig.isOperatorChar || /[+\-*&%=<>!?|^\/]/;
 
         var curPunc, isDefKeyword;
 
@@ -83,6 +83,8 @@
                 return state.tokenize(stream, state);
             }
 
+
+            if (ch == ":" && stream.eat("=")) return "operator";
 
             if (isPunctuationChar.test(ch)) {
                 curPunc = ch;
@@ -282,7 +284,7 @@
     });
 
     function words(str) {
-        var obj = {}, words = str.split(" ");
+        var obj = {}, words = str.trim().split(/\s+/);
         for (var i = 0; i < words.length; ++i) obj[words[i]] = true;
         return obj;
     }
@@ -349,26 +351,44 @@
 
 
     def("text/x-dvare", {
-        name: "clike",
+        name: "dvare",
 
-        keywords: words("assign update Invoke invoke Function function fun " +
-            "Match match InsideComb insideComb CombExists combExists InsideExistsComb insideExistsComb Date date DateTime " +
-            "dateTime today Pow pow not NOT Not and AND And && or OR implies Implies eq ne lt le gt ge in IN In " +
-            "notIn NOTIN NotIn between Between  Mul mul Div div Add add Sub sub Max max Min min toInteger ToInteger " +
-            "toString ToString toBoolean ToBoolean ToDate toDate AddYears addYears AddMonths " +
-            "addMonths AddDays addDays GetYears getYears SetYear setYear SetMonth setMonth SetDay setDay " +
-            "substring Substring append Append prepend Prepend " +
-            "contains Contains startsWith Startswith StartsWith startswith endsWith Endswith EndsWith endswith " +
-            "forAll ForAll endForAll EndForAll forEach ForEach endForEach EndForEach Values values Filter filter " +
-            "Map map Sort sort GetItem getItem HasItem hasItem ItemPosition itemPosition First first Last last " +
-            "Size size Length length notEmpty NotEMPTY isEmpty ISEMPTY  Maximum maximum Minimum minimum Mean mean Avg avg " +
-            "Median median Mode mode  Sum sum Value value " +
-            "Pair pair pairList PairList Keys keys toValue ToValue getValue GetValue toKey ToKey getKey GetKey " +
-            "IF if ELSE else THEN then ENDIF endif Def def let Let print Print Log log "),
+        // Word tokens from Dvare Framework's OperationType and DataType enums.
+        keywords: words("Def def let Let assign update " +
+            "along print Print Log log " +
+            "Invoke invoke Function function fun " +
+            "match Match containsAny containsNone containsOnly ContainsOnly insideComb InsideComb containsAll " +
+            "ContainsAll combExists CombExists containsExactly ContainsExactly insideExistsComb " +
+            "InsideExistsComb " +
+            "Date date DateTime dateTime today " +
+            "Pow pow not NOT Not and AND And or OR implies Implies " +
+            "eq ne lt le gt ge in IN In notIn NOTIN NotIn between Between Mul mul Div div Add add Sub sub Max " +
+            "max Min min " +
+            "toInteger ToInteger toString ToString toBoolean ToBoolean ToDate toDate " +
+            "AddYears addYears AddMonths addMonths AddDays addDays " +
+            "SubYears subYears SubMonths subMonths SubDays subDays " +
+            "SetYear setYear SetMonth setMonth SetDay setDay " +
+            "GetYear getYear GetYears getYears " +
+            "Length length isNull IsNull coalesce Coalesce isBlank IsBlank toUpperCase ToUpperCase " +
+            "toLowerCase ToLowerCase replace Replace split Split toDecimal ToDecimal round Round abs Abs Trim " +
+            "trim substring Substring append Append prepend Prepend contains Contains startsWith Startswith " +
+            "StartsWith startswith endsWith Endswith EndsWith endswith " +
+            "IF if THEN then ELSE else ENDIF endif " +
+            "allMatch AllMatch anyMatch AnyMatch noneMatch NoneMatch collect Collect " +
+            "Values values rights filter Filter map Map Sort sort take skip Distinct distinct GetItem getItem " +
+            "GetRow getRow HasItem hasItem HasRow hasRow ItemPosition itemPosition itemPos Join join " +
+            "First first Last last Size size notEmpty NotEMPTY isEmpty ISEMPTY " +
+            "Maximum maximum Minimum minimum Mean mean Avg avg Median median Mode mode Sum sum " +
+            "Pair pair PairList pairList toPair ToPair Keys keys lefts toKey ToKey getKey GetKey toValue " +
+            "ToValue getValue GetValue " +
+            "Triple triple TripleList tripleList toTriple ToTriple toLeft ToLeft getLeft GetLeft toMiddle " +
+            "ToMiddle getMiddle GetMiddle toRight ToRight getRight GetRight TupleList tupleList Tuple toTuple " +
+            "get select Middles middles"),
 
-        types: words("IntegerType FloatType StringType BooleanType DateType PairType IntegerListType FloatListType" +
-            " StringListType BooleanListType DateListType PairListType"),
-
+        types: words("IntegerType FloatType DecimalType StringType BooleanType DateTimeType SimpleDateType DateType " +
+            "PairType TripleType NullType RegexType UnknownType ListType IntegerListType FloatListType " +
+            "StringListType BooleanListType DateTimeListType DateListType PairListType TripleListType " +
+            "SimpleDateListType TupleType TupleListType"),
 
         blockKeywords: words("IF if ELSE else THEN then ENDIF endif"),
 
